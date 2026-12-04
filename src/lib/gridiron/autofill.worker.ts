@@ -108,16 +108,22 @@ const solve = (jobId: string, grid: GridCell[], updateInterval: number) => {
     throw new Error('worker not inited');
   }
 
-  ctx.fillFuture = fill(jobId, grid, ctx.words, _updateStats, updateInterval);
+  const future = fill(jobId, grid, ctx.words, _updateStats, updateInterval);
+  ctx.fillFuture = future;
 
-  return ctx.fillFuture.promise
+  return future.promise
     .then((solution) => {
-      ctx.fillFuture = null;
       _sendSolution(solution, jobId);
       return solution;
     })
     .catch((e) => {
       _sendError(e instanceof Error ? e.message : '' + e, jobId);
+    })
+    .finally(() => {
+      // Only clear if a newer job hasn't replaced this one.
+      if (ctx.fillFuture === future) {
+        ctx.fillFuture = null;
+      }
     });
 };
 
@@ -142,26 +148,29 @@ const smokeTest = async (jobId: string, grid: GridCell[], duration: number) => {
   }
 
   const t0 = Date.now();
-  ctx.fillFuture = fill(
+  const future = fill(
     jobId,
     grid,
     ctx.words,
     () => {
       if (Date.now() - t0 > duration) {
-        ctx.fillFuture?.cancel();
+        future.cancel();
       }
     },
     250,
   );
+  ctx.fillFuture = future;
 
   try {
-    await ctx.fillFuture.promise;
+    await future.promise;
     _sendSmokeTestResult(true, jobId);
   } catch (e) {
     const possible = /cancel/.test((e as Error).message);
     _sendSmokeTestResult(possible, jobId);
   } finally {
-    ctx.fillFuture = null;
+    if (ctx.fillFuture === future) {
+      ctx.fillFuture = null;
+    }
   }
 };
 
@@ -206,6 +215,6 @@ self.addEventListener('message', (d) => {
     dispatch(d);
   } catch (e) {
     const msg = e instanceof Error ? e.message : `${e}`;
-    _sendError(d.data.jobId, msg);
+    _sendError(msg, d.data.jobId);
   }
 });
