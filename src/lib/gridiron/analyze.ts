@@ -83,6 +83,37 @@ export const resetQueryCache = () => {
 };
 
 /**
+ * Try to answer a query without searching the word lists, by filtering the
+ * cached results of a "parent" query: the same pattern with one of its letters
+ * replaced by a wildcard. When the solver places a letter, the slot's previous
+ * pattern is exactly such a parent, so this turns a full dictionary search into
+ * a filter over the (usually much smaller) previous candidate list.
+ *
+ * Returns undefined if no parent is cached.
+ */
+export const deriveFromParent = (q: string): SlotData | undefined => {
+  for (let i = 0; i < q.length; i++) {
+    const c = q[i];
+    if (c === WILDCARD) {
+      continue;
+    }
+    const parent = Q_CACHE.getByKey(
+      q.slice(0, i) + WILDCARD + q.slice(i + 1),
+    );
+    if (!parent) {
+      continue;
+    }
+    // Every parent word already matches the rest of the pattern; only the
+    // letter at position i needs checking.
+    const words = parent.words.filter((w) => w[i] === c);
+    const data = {words, masks: computeMasks(words, q.length)};
+    Q_CACHE.addByKey(q, data);
+    return data;
+  }
+  return undefined;
+};
+
+/**
  * Examine grid and report solvability metrics for each cell.
  */
 export const analyzeGrid = async (content: GridCell[], lists: Wordlist) => {
@@ -99,7 +130,7 @@ export const analyzeGrid = async (content: GridCell[], lists: Wordlist) => {
   for (const key of WORD_KEYS) {
     const queries = wordQueries[key];
     for (const [id, q] of queries.entries()) {
-      const cached = Q_CACHE.getByKey(q);
+      const cached = Q_CACHE.getByKey(q) || deriveFromParent(q);
       if (cached) {
         wordData[key].set(id, cached);
       } else {
