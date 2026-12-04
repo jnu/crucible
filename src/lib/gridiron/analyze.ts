@@ -34,9 +34,46 @@ const extractWordQueries = (content: GridCell[]) => {
 };
 
 /**
+ * Results of a slot query: the matching words, plus a bitmask per position of
+ * the letters that appear at that position in at least one matching word.
+ * Bit `n` is set for the letter with char code `65 + n` (A = bit 0).
+ */
+type SlotData = Readonly<{
+  words: string[];
+  masks: Uint32Array;
+}>;
+
+const EMPTY_SLOT: SlotData = {words: [], masks: new Uint32Array(0)};
+
+/**
+ * Compute positional letter masks for a list of same-length words.
+ */
+const computeMasks = (words: string[], len: number) => {
+  const masks = new Uint32Array(len);
+  for (const w of words) {
+    for (let i = 0; i < len; i++) {
+      const code = w.charCodeAt(i) - 65;
+      if (code >= 0 && code < 26) {
+        masks[i] |= 1 << code;
+      }
+    }
+  }
+  return masks;
+};
+
+/**
+ * Count set bits in a 32-bit int.
+ */
+export const popcount = (x: number) => {
+  x = x - ((x >>> 1) & 0x55555555);
+  x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+  return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
+};
+
+/**
  * Wordbank query cache.
  */
-const Q_CACHE = new LRUCache<string[], string>(1e6);
+const Q_CACHE = new LRUCache<SlotData, string>(1e6);
 
 /**
  * Reset the query cache.
@@ -53,8 +90,8 @@ export const analyzeGrid = async (content: GridCell[], lists: Wordlist) => {
 
   // Run all the word queries and save the returned lists
   const wordData = {
-    acrossWord: new Map<number, string[]>(),
-    downWord: new Map<number, string[]>(),
+    acrossWord: new Map<number, SlotData>(),
+    downWord: new Map<number, SlotData>(),
   };
 
   // Kick off search queries for every word in the grid, across and down.
@@ -66,9 +103,10 @@ export const analyzeGrid = async (content: GridCell[], lists: Wordlist) => {
       if (cached) {
         wordData[key].set(id, cached);
       } else {
-        const promise = searchAllLists(q, lists).then((result) => {
-          Q_CACHE.addByKey(q, result);
-          wordData[key].set(id, result);
+        const promise = searchAllLists(q, lists).then((words) => {
+          const data = {words, masks: computeMasks(words, q.length)};
+          Q_CACHE.addByKey(q, data);
+          wordData[key].set(id, data);
         });
         p.push(promise);
       }
@@ -94,11 +132,20 @@ export const analyzeGrid = async (content: GridCell[], lists: Wordlist) => {
         downable: null,
         heat: null,
         solvability: null,
+        domain: 0,
+        options: 0,
       };
     }
 
-    const acrossWords = wordData.acrossWord.get(cell.acrossWord!) || [];
-    const downWords = wordData.downWord.get(cell.downWord!) || [];
+    const across = wordData.acrossWord.get(cell.acrossWord!) || EMPTY_SLOT;
+    const down = wordData.downWord.get(cell.downWord!) || EMPTY_SLOT;
+    const acrossWords = across.words;
+    const downWords = down.words;
+    // Letters that can go in this cell: those that appear at this position in
+    // some across candidate AND in some down candidate.
+    const domain =
+      (across.masks[cell.acrossWordPos!] || 0) &
+      (down.masks[cell.downWordPos!] || 0);
     const acrossable = acrossWords.length;
     const downable = downWords.length;
 
@@ -115,6 +162,8 @@ export const analyzeGrid = async (content: GridCell[], lists: Wordlist) => {
       downable: downable,
       heat: !cell.value ? takeTemp(acrossable, downable) : 0,
       solvability: scoreSolvability(acrossable, downable),
+      domain,
+      options: popcount(domain),
       valid: !!cell.value && acrossable > 0 && downable > 0,
       filled: !!cell.value,
     };

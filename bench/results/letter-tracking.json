@@ -1,0 +1,50 @@
+[
+  {
+    "name": "5x5 open",
+    "seconds": 0.091,
+    "visits": 34,
+    "backtracks": 2,
+    "pruned": 589,
+    "status": "solved"
+  },
+  {
+    "name": "5x5 corners",
+    "seconds": 0.046,
+    "visits": 24,
+    "backtracks": 0,
+    "pruned": 358,
+    "status": "solved"
+  },
+  {
+    "name": "7x7 mini",
+    "seconds": 0.354,
+    "visits": 345,
+    "backtracks": 69,
+    "pruned": 6612,
+    "status": "solved"
+  },
+  {
+    "name": "9x9",
+    "seconds": 0.145,
+    "visits": 70,
+    "backtracks": 0,
+    "pruned": 1230,
+    "status": "solved"
+  },
+  {
+    "name": "15x15 seeded",
+    "seconds": 4.569,
+    "visits": 643,
+    "backtracks": 104,
+    "pruned": 12975,
+    "status": "solved"
+  },
+  {
+    "name": "15x15 empty",
+    "seconds": 2.805,
+    "visits": 198,
+    "backtracks": 3,
+    "pruned": 4408,
+    "status": "solved"
+  }
+]

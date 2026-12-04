@@ -9,7 +9,8 @@
     "test": "env TS_NODE_COMPILER_OPTIONS='{\"module\": \"commonjs\" }' mocha",
     "test-watch": "karma start karma-unit.conf.js --auto-watch",
     "benchmark": "karma start karma-perf.conf.js",
-    "benchmark-watch": "karma start karma-perf.conf.js --auto-watch"
+    "benchmark-watch": "karma start karma-perf.conf.js --auto-watch",
+    "bench:solver": "env TS_NODE_COMPILER_OPTIONS='{\"module\": \"commonjs\" }' TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register bench/solver.bench.ts"
   },
   "keywords": [
     "crossword",

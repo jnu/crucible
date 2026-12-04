@@ -194,34 +194,21 @@ const solve = async (
       continue;
     }
 
-    // Generate new candidates at the hardest cell to solve and repeat.
-    // Prune the search space by considering only the letters that have words
-    // in the wordlist at this position.
-    const hardestCell = currentGrid[hardestCellIdx];
-    const acrossIdx = hardestCell.acrossWordPos!;
-    const downIdx = hardestCell.downWordPos!;
-    const unchecked = new Set<string>(ALPHABET);
-    for (const w of analysis[hardestCellIdx].acrossQuery.results) {
-      for (const v of analysis[hardestCellIdx].downQuery.results) {
-        const wx = w[acrossIdx];
-        const vx = v[downIdx];
-        if (wx === vx && unchecked.has(vx)) {
-          unchecked.delete(vx);
-          const newGrid = clone(currentGrid);
-          newGrid[hardestCellIdx].value = vx;
-          gridStack.push(newGrid);
-        }
-
-        // If the full alphabet is possible, just break because searching more
-        // is a waste of time.
-        if (unchecked.size === 0) {
-          break;
-        }
+    // Generate new candidates at the hardest cell to solve and repeat. The
+    // cell's domain already holds exactly the letters that fit both its across
+    // and down words, so branch once per letter in the domain. Push in reverse
+    // order so that the stack explores A..Z.
+    const domain = analysis[hardestCellIdx].domain;
+    for (let b = ALPHABET.length - 1; b >= 0; b--) {
+      if (domain & (1 << b)) {
+        const newGrid = clone(currentGrid);
+        newGrid[hardestCellIdx].value = ALPHABET[b];
+        gridStack.push(newGrid);
       }
     }
 
     // Tally how many branches we managed to prune.
-    stats.pruned += unchecked.size;
+    stats.pruned += ALPHABET.length - analysis[hardestCellIdx].options;
   }
 
   // Update stats one more time
@@ -241,6 +228,7 @@ const solve = async (
  * Inspect the analysis result and generate actionable data based on it.
  */
 const interpretAnalysis = (analysis: GridAnalysis, locked: boolean[]) => {
+  let hardestOptions = Infinity;
   let hardestScore = Infinity;
   let hardestIdx = -1;
   let emptyCount = 0;
@@ -258,11 +246,16 @@ const interpretAnalysis = (analysis: GridAnalysis, locked: boolean[]) => {
 
     // Count how many cells left.
     emptyCount += d.filled ? 0 : 1;
-    // Count how many cells are not possible to fill.
-    impossibleCount += d.solvability === 0 ? 1 : 0;
+    // Count how many cells have no letter that satisfies both crossing words.
+    impossibleCount += d.options === 0 ? 1 : 0;
 
-    // Find the least cell that seems hardest to fill.
-    if (d.solvability < hardestScore) {
+    // Pick the cell with the fewest viable letters. Break ties by the number
+    // of words that fit the more constrained of its two slots.
+    if (
+      d.options < hardestOptions ||
+      (d.options === hardestOptions && d.solvability < hardestScore)
+    ) {
+      hardestOptions = d.options;
       hardestScore = d.solvability;
       hardestIdx = i;
     }
