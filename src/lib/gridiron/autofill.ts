@@ -114,6 +114,8 @@ const solve = async (
   };
 
   let _lastReported: number = 0;
+  // Last time we yielded to the event loop (so messages like ABORT can land).
+  let _lastYield = Date.now();
 
   const gridStack = [clone(grid)];
 
@@ -123,6 +125,14 @@ const solve = async (
 
   // Loop until we get a solution or we run out of ideas.
   while (true) {
+    // Periodically yield a macrotask so the worker can process incoming
+    // messages (e.g. ABORT). Awaiting already-resolved promises only drains
+    // the microtask queue and never lets a message event through.
+    if (Date.now() - _lastYield > 50) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      _lastYield = Date.now();
+    }
+
     if (canceled()) {
       throw new Error('job canceled');
     }
@@ -215,7 +225,7 @@ const solve = async (
   }
 
   // Update stats one more time
-  stats.elapsedTime = Date.now() - t0 / 1000;
+  stats.elapsedTime = (Date.now() - t0) / 1000;
   stats.visits = visited.size;
   reportStats(jobId, 0, updateInterval, statsCallback, stats);
 
