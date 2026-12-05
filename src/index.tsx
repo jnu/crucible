@@ -18,7 +18,7 @@ import type {Wordlist} from './lib/readcross';
 import type {WordBank} from './lib/readcross/WordBank';
 import {CUSTOM_MASK} from './const';
 
-const crux = require<any>('./lib/crux');
+import * as crux from './lib/crux';
 
 /**
  * Maximum width of the app. Enforced by stylesheet.
@@ -91,17 +91,22 @@ document.body.classList.remove('hidden');
 
 // Install debug utils for local development.
 if (DEBUG) {
-  // @ts-ignore
-  window.__app__ = {
-    store,
-    actions: require('./actions'),
+  Promise.all([
+    import('./actions'),
+    import('./lib/index'),
+    import('./lib/crux'),
+    import('./lib/gridiron'),
+  ]).then(([actions, lib, crux, gridiron]) => {
     // @ts-ignore
-    storageClient: require('./lib/index').storageClient,
-    // @ts-ignore
-    wordlistClient: require('./lib/index').wordlistClient,
-    // @ts-ignore
-    crux: require('./lib/crux'),
-    // @ts-ignore
-    gridiron: require('./lib/gridiron'),
-  };
+    window.__app__ = {
+      store,
+      actions,
+      // @ts-ignore
+      storageClient: lib.storageClient,
+      // @ts-ignore
+      wordlistClient: lib.wordlistClient,
+      crux,
+      gridiron,
+    };
+  });
 }

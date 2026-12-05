@@ -30,7 +30,7 @@ Where one might forge a crossword.
 
 # Development
 
-Install dependencies and start the webpack dev server:
+Install dependencies and start the Vite dev server:
 
 ```
 pnpm install

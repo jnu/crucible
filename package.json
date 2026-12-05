@@ -4,12 +4,12 @@
   "description": "Crossword constructor",
   "main": "index.js",
   "scripts": {
-    "start": "NODE_ENV=local webpack serve --port 3000 --hot",
-    "build": "NODE_ENV=production webpack --bail",
+    "start": "vite",
+    "build": "tsc --noEmit && vite build",
     "test": "env TS_NODE_COMPILER_OPTIONS='{\"module\": \"commonjs\" }' mocha",
-    "test-watch": "karma start karma-unit.conf.js --auto-watch",
-    "benchmark": "karma start karma-perf.conf.js",
-    "benchmark-watch": "karma start karma-perf.conf.js --auto-watch"
+    "test-watch": "env TS_NODE_COMPILER_OPTIONS='{\"module\": \"commonjs\" }' mocha --watch --watch-files src",
+    "bench:solver": "env TS_NODE_COMPILER_OPTIONS='{\"module\": \"commonjs\" }' TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register bench/solver.bench.ts",
+    "preview": "vite preview --port 3000"
   },
   "keywords": [
     "crossword",
@@ -26,6 +26,7 @@
     "@emotion/styled": "^11.9.3",
     "@mui/icons-material": "^5.8.4",
     "@mui/material": "^5.8.6",
+    "@mui/system": "^5.8.6",
     "@react-pdf/renderer": "^3.3.7",
     "@types/chai": "^4.3.1",
     "@types/lodash": "^4.14.182",
@@ -36,28 +37,15 @@
     "@types/recompose": "^0.30.10",
     "@types/redux-logger": "^3.0.9",
     "@types/utf8": "^3.0.1",
+    "@vitejs/plugin-react": "^6.3.1",
     "chai": "4",
-    "circular-dependency-plugin": "^5.2.2",
-    "compression-webpack-plugin": "10",
-    "css-loader": "^0.28.10",
-    "es6-promise": "^4.0.3",
-    "html-webpack-plugin": "^5.5.0",
     "husky": "^8.0.1",
-    "json-loader": "^0.5.4",
-    "karma": "6",
-    "karma-benchmark": "1",
-    "karma-benchmark-reporter": "^0.1.1",
-    "karma-phantomjs-launcher": "^1.0.2",
-    "karma-sinon": "^1.0.5",
-    "karma-webpack": "5",
     "lodash": "4.17",
-    "mini-css-extract-plugin": "^2.6.1",
     "mkdirp": "^0.5.1",
     "mocha": "10",
     "prettier": "^2.7.1",
     "pretty-quick": "^3.1.3",
     "pure-uuid": "1.6.2",
-    "raw-loader": "^0.5.1",
     "react": "18",
     "react-dom": "18",
     "react-redux": "8",
@@ -67,20 +55,19 @@
     "redux": "3.7",
     "redux-logger": "3",
     "redux-thunk": "^2.1.0",
-    "resolve-url-loader": "^2.3.0",
-    "sass": "^1.53.0",
-    "sass-loader": "13",
+    "sass": "^1.108.2",
     "sinon": "^1.17.5",
-    "style-loader": "^0.13.1",
     "tiny-trie": "0.2.6",
-    "ts-loader": "9",
     "ts-node": "^10.8.2",
     "typescript": "4",
     "utf8": "3",
-    "webpack": "5",
-    "webpack-cli": "^4.10.0",
-    "webpack-dev-middleware": "5",
-    "webpack-dev-server": "4"
+    "vite": "^8.4.1",
+    "vite-plugin-compression2": "^2.5.4"
   },
-  "packageManager": "pnpm@10.24.0"
+  "packageManager": "pnpm@10.24.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
 }
