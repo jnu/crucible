@@ -1,4 +1,5 @@
-@import 'constants';
+@use 'sass:color';
+@use 'constants' as *;
 
 .GridContent {
   border: thin solid $dark;
@@ -12,22 +13,22 @@
   z-index: $zIndexDefaultCell;
 
   &.GridCell-heat-0 {
-    background-color: lighten($red, 60%);
+    background-color: color.adjust($red, $lightness: 60%);
   }
   &.GridCell-heat-1 {
-    background-color: lighten($red, 50%);
+    background-color: color.adjust($red, $lightness: 50%);
   }
   &.GridCell-heat-2 {
-    background-color: lighten($red, 40%);
+    background-color: color.adjust($red, $lightness: 40%);
   }
   &.GridCell-heat-3 {
-    background-color: lighten($red, 30%);
+    background-color: color.adjust($red, $lightness: 30%);
   }
   &.GridCell-heat-4 {
-    background-color: lighten($red, 20%);
+    background-color: color.adjust($red, $lightness: 20%);
   }
   &.GridCell-heat-5 {
-    background-color: lighten($red, 10%);
+    background-color: color.adjust($red, $lightness: 10%);
   }
 
   &.GridCell-highlight {

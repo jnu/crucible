@@ -17,7 +17,7 @@ import {
 import {Deferred} from '../deferred';
 
 // Re-export useful types.
-export {IProgressStats} from './types';
+export type {IProgressStats} from './types';
 export {resetQueryCache} from './analyze';
 
 /**
@@ -165,7 +165,9 @@ const _initWorker = async (wordlist: Wordlist) => {
 
   // Create a new thread.
   // TODO: use a shared worker to make pooling easier?
-  const thread = new Worker(new URL('./autofill.worker', import.meta.url));
+  const thread = new Worker(new URL('./autofill.worker.ts', import.meta.url), {
+    type: 'module',
+  });
 
   // Add a one-time message handler for initialization.
   const readyHandler = (event: IWorkerMessage<GridIronResponse>) => {
@@ -251,4 +253,5 @@ const _postMessage = (w: Worker, m: GridIronMessage) => {
 };
 
 // Other useful exports
-export {analyzeGrid, GridAnalysis} from './analyze';
+export {analyzeGrid} from './analyze';
+export type {GridAnalysis} from './analyze';
