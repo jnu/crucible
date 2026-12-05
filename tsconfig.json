@@ -2,8 +2,9 @@
     "compilerOptions": {
         "target": "esnext",
         "module": "esnext",
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
         "jsx": "react",
+        "types": ["node", "mocha", "vite/client"],
         "strict": true,
         "allowJs": true,
         "noEmit": true,
@@ -15,9 +16,8 @@
         "noUnusedParameters": true,
         "preserveConstEnums": true,
         "sourceMap": true,
-        "baseUrl": "./",
         "paths": {
-            "data": ["data/"]
+            "data/*": ["./data/*"]
         }
     },
     "include": ["src/**/*", "global.d.ts"],

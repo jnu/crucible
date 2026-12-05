@@ -84,7 +84,7 @@ export const WordWizard = ({height, width}: WordWizardProps) => {
     ) : fetching ? (
       <div>Finding words ...</div>
     ) : error ? (
-      <div>Error fetching words: {error}</div>
+      <div>Error fetching words: {error.message}</div>
     ) : matches.length === 0 ? (
       <div className="WordWizard_placeholder">
         No words found in the word list.

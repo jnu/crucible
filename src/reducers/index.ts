@@ -1,4 +1,5 @@
 import {Reducer, combineReducers} from 'redux';
+import type {Action} from '../actions';
 import {grid} from './grid';
 import {screen} from './screen';
 import {meta} from './meta';
@@ -19,4 +20,6 @@ export const crucibleApp = combineReducers({
   meta,
   wordlist,
   view,
-}) as Reducer<CombinedState>;
+// Redux 5 types reducers against `UnknownAction`, but ours are typed against
+// the app's `Action` union, so pin the combined reducer's type explicitly.
+}) as unknown as Reducer<CombinedState, Action>;
