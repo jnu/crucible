@@ -81,5 +81,6 @@
     "webpack-cli": "^4.10.0",
     "webpack-dev-middleware": "5",
     "webpack-dev-server": "4"
-  }
+  },
+  "packageManager": "pnpm@10.24.0"
 }
