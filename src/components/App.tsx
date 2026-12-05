@@ -6,7 +6,7 @@ import {
   BrowserRouter,
   Routes,
   Route,
-} from 'react-router-dom';
+} from 'react-router';
 import CircularProgress from '@mui/material/CircularProgress';
 import {ThemeProvider, createTheme} from '@mui/material/styles';
 
@@ -30,11 +30,9 @@ const _Inner = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const {puzzleId} = useParams();
-  const {currentPuzzleId, loading, display} = useSelector(({grid, wordlist, view}) => ({
-    currentPuzzleId: grid.id,
-    loading: wordlist.fetching.size > 0,
-    display: view.display,
-  }));
+  const currentPuzzleId = useSelector(({grid}) => grid.id);
+  const loading = useSelector(({wordlist}) => wordlist.fetching.size > 0);
+  const display = useSelector(({view}) => view.display);
 
   // Make sure the puzzle displayed matches anything shown in the URL.
   useEffect(() => {
@@ -81,7 +79,7 @@ export const App = ({store}: AppProps) => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<_Inner />}>
-            <Route path=":puzzleId" />
+            <Route path=":puzzleId" element={null} />
           </Route>
         </Routes>
       </BrowserRouter>

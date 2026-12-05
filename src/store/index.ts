@@ -1,11 +1,11 @@
-import thunkMiddleware from 'redux-thunk';
+import {thunk as thunkMiddleware} from 'redux-thunk';
 import {createLogger} from 'redux-logger';
 import {
   useDispatch as _useDispatch,
   useSelector as _useSelector,
   useStore as _useStore,
 } from 'react-redux';
-import {createStore, applyMiddleware} from 'redux';
+import {createStore, applyMiddleware, type Middleware} from 'redux';
 
 import {crucibleApp} from '../reducers';
 
@@ -14,7 +14,8 @@ import {crucibleApp} from '../reducers';
  */
 export const store = createStore(
   crucibleApp,
-  applyMiddleware(thunkMiddleware, createLogger()),
+  // redux-logger's types still target redux 4's Middleware signature.
+  applyMiddleware(thunkMiddleware, createLogger() as Middleware),
 );
 
 /**

@@ -1,5 +1,5 @@
 import {useMemo} from 'react';
-import {useLocation} from 'react-router-dom';
+import {useLocation} from 'react-router';
 
 /**
  * Hook to extract the query parameters from the current URL.

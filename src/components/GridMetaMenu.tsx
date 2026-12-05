@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {useNavigate} from 'react-router-dom';
+import {useNavigate} from 'react-router';
 
 import {
   exportGridShape,
@@ -171,7 +171,7 @@ export const GridMetaMenu = () => {
       </Button>
 
       <Menu
-        MenuListProps={{'aria-labelledby': 'grid-menu-button'}}
+        slotProps={{list: {'aria-labelledby': 'grid-menu-button'}}}
         anchorEl={anchorEl}
         onClose={closeDialog}
         id="grid-menu"
@@ -214,7 +214,7 @@ export const GridMetaMenu = () => {
       </Button>
 
       <Menu
-        MenuListProps={{'aria-labelledby': 'magic-menu-button'}}
+        slotProps={{list: {'aria-labelledby': 'magic-menu-button'}}}
         anchorEl={anchorEl}
         onClose={closeDialog}
         id="magic-menu"
@@ -242,7 +242,7 @@ export const GridMetaMenu = () => {
       </Button>
 
       <Menu
-        MenuListProps={{'aria-labelledby': 'view-menu-button'}}
+        slotProps={{list: {'aria-labelledby': 'view-menu-button'}}}
         anchorEl={anchorEl}
         onClose={closeDialog}
         id="view-menu"

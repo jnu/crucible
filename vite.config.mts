@@ -25,28 +25,11 @@ const dawgLoader = (): Plugin => ({
   },
 });
 
-/**
- * react-virtualized 9.22's ES build imports a symbol that doesn't exist
- * (bvaughn/react-virtualized#1632). Webpack tolerated it; Rolldown doesn't.
- */
-const fixReactVirtualized = (): Plugin => ({
-  name: 'crucible:fix-react-virtualized',
-  transform(code, id) {
-    if (!id.includes('react-virtualized/dist/es/WindowScroller/utils/onScroll')) {
-      return null;
-    }
-    return code.replace(
-      /import \{ bpfrpt_proptype_WindowScroller \} from "..\/WindowScroller.js";/,
-      '',
-    );
-  },
-});
-
 export default defineConfig(({mode}) => {
   const PROD = mode === 'production';
 
   return {
-    plugins: [dawgLoader(), fixReactVirtualized(), react(), PROD && compression({algorithms: ['gzip']})],
+    plugins: [dawgLoader(), react(), PROD && compression({algorithms: ['gzip']})],
 
     define: {
       DEBUG: JSON.stringify(!PROD),
@@ -55,13 +38,6 @@ export default defineConfig(({mode}) => {
     resolve: {
       alias: {
         data: DATA_ROOT,
-      },
-    },
-
-    optimizeDeps: {
-      // The dev-time dependency pre-bundler doesn't run the app plugins.
-      rolldownOptions: {
-        plugins: [fixReactVirtualized()],
       },
     },
 

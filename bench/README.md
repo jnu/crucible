@@ -17,7 +17,7 @@ before the timer starts and is not included in the reported times.
 parent query (`deriveFromParent` in `analyze.ts`) exactly match a full search:
 
 ```bash
-TS_NODE_COMPILER_OPTIONS='{"module":"commonjs"}' TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register bench/derive.check.ts
+npx tsx bench/derive.check.ts
 ```
 
 Each grid is run cold: fresh `WordBank` and an empty query cache. Solutions are

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 import HourglassBottomIcon from '@mui/icons-material/HourglassBottom';
 import ErrorIcon from '@mui/icons-material/ReportGmailerrorred';
 import LockIcon from '@mui/icons-material/Lock';
