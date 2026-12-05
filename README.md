@@ -33,8 +33,8 @@ Where one might forge a crossword.
 Install dependencies and start the webpack dev server:
 
 ```
-yarn install
-yarn start
+pnpm install
+pnpm start
 ```
 
 App will be available at `localhost:3000`.
