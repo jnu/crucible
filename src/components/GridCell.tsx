@@ -1,6 +1,7 @@
 import React from 'react';
 import {bindAll} from 'lodash';
 import {isDefined} from '../lib/isDefined';
+import {isValidCell} from '../reducers/grid';
 import type {GridCell as TGridCell} from '../reducers/grid';
 
 export type GridCellProps = {
@@ -59,12 +60,7 @@ export class GridCell extends React.Component<GridCellProps> {
     const annotation = cell.annotation;
     const cns = ['GridCell', `GridCell-type-${cell.type.toLowerCase()}`];
     // Show visual validation for unchecked crosses and too-short words
-    if (
-      !isDefined(cell.acrossWord) ||
-      !isDefined(cell.downWord) ||
-      (cell.acrossWordLength || 0) < 3 ||
-      (cell.downWordLength || 0) < 3
-    ) {
+    if (!isValidCell(cell)) {
       cns.push('GridCell-invalid');
     }
     if (isDefined(heat)) {

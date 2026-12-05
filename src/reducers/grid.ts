@@ -113,6 +113,66 @@ const BLOCK_CELL = {
 type ClueProjection = {[idx: number]: number};
 
 /**
+ * Minimum number of letters in a valid word.
+ */
+export const MIN_WORD_LENGTH = 3;
+
+/**
+ * Compute the length of the contiguous across and down runs of content cells
+ * that each cell belongs to. Block cells get a length of 0.
+ */
+export const computeRunLengths = (
+  content: ReadonlyArray<GridCell>,
+  height: number,
+  width: number,
+) => {
+  const n = height * width;
+  const across = new Array<number>(n).fill(0);
+  const down = new Array<number>(n).fill(0);
+  const isContent = (i: number) => content[i]?.type === CellType.Content;
+
+  for (let row = 0; row < height; row++) {
+    let col = 0;
+    while (col < width) {
+      if (!isContent(row * width + col)) {
+        col++;
+        continue;
+      }
+      const start = col;
+      while (col < width && isContent(row * width + col)) col++;
+      for (let c = start; c < col; c++) across[row * width + c] = col - start;
+    }
+  }
+
+  for (let col = 0; col < width; col++) {
+    let row = 0;
+    while (row < height) {
+      if (!isContent(row * width + col)) {
+        row++;
+        continue;
+      }
+      const start = row;
+      while (row < height && isContent(row * width + col)) row++;
+      for (let r = start; r < row; r++) down[r * width + col] = row - start;
+    }
+  }
+
+  return {across, down};
+};
+
+/**
+ * Check whether a content cell is valid: it must be crossed by both an across
+ * and a down word, and both words must be at least `MIN_WORD_LENGTH` long.
+ * Block cells are always valid.
+ */
+export const isValidCell = (cell: GridCell) =>
+  cell.type === CellType.Block ||
+  (isDefined(cell.acrossWord) &&
+    isDefined(cell.downWord) &&
+    (cell.acrossWordLength || 0) >= MIN_WORD_LENGTH &&
+    (cell.downWordLength || 0) >= MIN_WORD_LENGTH);
+
+/**
  * Grow/shrink the grid based on new size, filling in empty cells as needed.
  *
  * This also adds annotations to the cells to aid rendering.
@@ -292,16 +352,20 @@ export const updateGridContent = (
     }
   }
 
-  // Add word length metadata back into the grid.
+  // Add word length metadata back into the grid. Lengths are measured from the
+  // actual contiguous runs of content cells rather than the word-id counters
+  // above: a cell that isn't part of any across (or down) run still gets a
+  // fallback word id, which would otherwise make it borrow another word's
+  // length and look properly crossed when it isn't.
+  const runLengths = computeRunLengths(newContent, height, width);
   for (let i = 0; i < n; i++) {
     const cell = newContent[i];
     if (cell.type === CellType.Block) {
       continue;
     }
 
-    cell.acrossWordLength =
-      wordLengthCounters.across.get(cell.acrossWord || 0) || 0;
-    cell.downWordLength = wordLengthCounters.down.get(cell.downWord || 0) || 0;
+    cell.acrossWordLength = runLengths.across[i];
+    cell.downWordLength = runLengths.down[i];
   }
 
   // Project old clues into new clues. There are some tricky cases here where
